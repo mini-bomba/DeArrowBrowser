@@ -695,7 +695,7 @@ dependencies = [
 
 [[package]]
 name = "dearrow-browser-api"
-version = "1.18.5"
+version = "1.19.0"
 dependencies = [
  "dearrow-parser",
  "indexmap 2.14.2",
@@ -705,7 +705,7 @@ dependencies = [
 
 [[package]]
 name = "dearrow-browser-frontend"
-version = "1.18.5"
+version = "1.19.0"
 dependencies = [
  "bincode 2.0.1",
  "built",
@@ -734,7 +734,7 @@ dependencies = [
 
 [[package]]
 name = "dearrow-browser-server"
-version = "1.18.5"
+version = "1.19.0"
 dependencies = [
  "actix-files",
  "actix-web",
@@ -764,7 +764,7 @@ dependencies = [
 
 [[package]]
 name = "dearrow-parser"
-version = "1.18.5"
+version = "1.19.0"
 dependencies = [
  "cloneable_errors",
  "csv",
@@ -1672,9 +1672,9 @@ dependencies = [
 
 [[package]]
 name = "impl-more"
-version = "0.3.7"
+version = "0.3.8"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "edaff2ce006342d4d0e00fae676f7082dada44a203560629ba18ea50a19277bb"
+checksum = "30c0cddce6b7505483307994f60d97c4b156020e1504d0cf1f05a21b1b325e64"
 
 [[package]]
 name = "implicit-clone"
@@ -1937,9 +1937,9 @@ checksum = "f9f8bd3e56ce4dfc153cf470fffbfa98c7620958b312ca5c3a4b8d5181fd13c6"
 
 [[package]]
 name = "lru-slab"
-version = "0.1.2"
+version = "0.1.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "112b39cec0b298b6c1999fee3e31427f74f676e4cb9879ed1a121b43661a4154"
+checksum = "4050469837a6ff301cd14c1f8f24f88549e6d548f24f64e2148eb0f72cebc51f"
 
 [[package]]
 name = "memchr"

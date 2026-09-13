@@ -1,6 +1,6 @@
 /* This file is part of the DeArrow Browser project - https://github.com/mini-bomba/DeArrowBrowser
 *
-*  Copyright (C) 2023-2025 mini_bomba
+*  Copyright (C) 2023-2026 mini_bomba
 *
 *  This program is free software: you can redistribute it and/or modify
 *  it under the terms of the GNU Affero General Public License as published by
@@ -144,10 +144,21 @@ impl StatisticalSummary {
     }
 }
 
+#[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq)]
+pub enum RandomTimeAlgorithm {
+    Simple {
+        attempt: u8
+    },
+    OldStyle {
+        is_fallback: bool,
+    }
+}
+
 #[derive(Serialize, Deserialize, Clone, PartialEq)]
 pub struct Video {
     pub video_id: RcStr,
     pub random_thumbnail: f64,
+    pub random_thumbnail_algorithm: RandomTimeAlgorithm,
     pub duration: Option<f64>,
     pub fraction_unmarked: f64,
     pub has_outro: bool,

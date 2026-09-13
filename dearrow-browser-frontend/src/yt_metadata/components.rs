@@ -200,7 +200,7 @@ impl<R: RenderMetadata> Component for VideoMetadataRenderer<R> {
                     return false;
                 }
                 if let Err(err) = &data {
-                    err.log(&format!("Failed to fetch metadata for video {}", &ctx.props().video_id));
+                    err.log(&format!("Failed to fetch metadata for video {}", ctx.props().video_id));
                 }
                 self.metadata = data.ok().into();
                 true

@@ -1,6 +1,6 @@
 /* This file is part of the DeArrow Browser project - https://github.com/mini-bomba/DeArrowBrowser
 *
-*  Copyright (C) 2023-2025 mini_bomba
+*  Copyright (C) 2023-2026 mini_bomba
 *
 *  This program is free software: you can redistribute it and/or modify
 *  it under the terms of the GNU Affero General Public License as published by
@@ -101,6 +101,16 @@ pub struct VideoInfo {
     /// Sorted slice of `UncutSegments`
     pub uncut_segments: Box<[UncutSegment]>,
     pub has_outro: bool,
+    pub has_old_segments: bool,
+}
+
+impl VideoInfo {
+    pub fn has_segment_at(&self, time: f64) -> bool {
+        !self
+            .uncut_segments
+            .iter()
+            .any(|segment| segment.offset <= time && segment.offset + segment.length >= time)
+    }
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]

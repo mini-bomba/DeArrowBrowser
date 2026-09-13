@@ -1,6 +1,6 @@
 /* This file is part of the DeArrow Browser project - https://github.com/mini-bomba/DeArrowBrowser
 *
-*  Copyright (C) 2023-2025 mini_bomba
+*  Copyright (C) 2023-2026 mini_bomba
 *
 *  This program is free software: you can redistribute it and/or modify
 *  it under the terms of the GNU Affero General Public License as published by
@@ -285,6 +285,8 @@ impl SponsorTime {
                     video_duration: self.video_duration,
                     time_submitted: self.time_submitted,
                     has_outro: self.category == "outro",
+                    // https://github.com/ajayyy/SponsorBlockServer/blob/08b387763f64e3796883bd80a9f7f08a2045556c/src/routes/getBranding.ts#L336
+                    has_old_segments: self.time_submitted < 1_789_006_995_000,
                 },
                 TrimmedSponsorTime {
                     video_id: self.video_id,

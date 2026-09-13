@@ -1,6 +1,6 @@
 /* This file is part of the DeArrow Browser project - https://github.com/mini-bomba/DeArrowBrowser
 *
-*  Copyright (C) 2023-2025 mini_bomba
+*  Copyright (C) 2023-2026 mini_bomba
 *
 *  This program is free software: you can redistribute it and/or modify
 *  it under the terms of the GNU Affero General Public License as published by
@@ -37,7 +37,7 @@ use crate::built_info;
 use crate::constants::*;
 use crate::errors::extensions;
 use crate::middleware::etag::{ETagCache, ETagCacheControl};
-use crate::sbserver_emulation::get_random_time_for_video;
+use crate::sbserver_emulation::{get_random_time_for_video, get_simple_random_time};
 use crate::state::*;
 use crate::utils::{self, ExtendResponder, ResponderExt};
 use crate::errors::{self, Error::EmptyStatus};
@@ -747,7 +747,8 @@ async fn get_issued_warnings(
 
 fn unknown_video(video_id: Arc<str>) -> Video {
     Video {
-        random_thumbnail: get_random_time_for_video(&video_id, None),
+        random_thumbnail: get_simple_random_time(&video_id, false),
+        random_thumbnail_algorithm: RandomTimeAlgorithm::Simple { attempt: 0 },
         video_id,
         duration: None,
         fraction_unmarked: 1.,
@@ -774,13 +775,18 @@ async fn get_video(
             let video_info = db.db.get_video_info(&video_id);
             match video_info {
                 None => unknown_video(video_id),
-                Some(video_info) => Video {
-                    random_thumbnail: get_random_time_for_video(&video_id, Some(video_info)),
-                    video_id,
-                    duration: Some(video_info.video_duration),
-                    fraction_unmarked: video_info.uncut_segments.iter().map(|s| s.length).sum(),
-                    has_outro: video_info.has_outro,
-                },
+                Some(video_info) => {
+                    let (random_thumbnail_algorithm, random_thumbnail) =
+                        get_random_time_for_video(&video_id, Some(video_info));
+                    Video {
+                        random_thumbnail,
+                        random_thumbnail_algorithm,
+                        video_id,
+                        duration: Some(video_info.video_duration),
+                        fraction_unmarked: video_info.uncut_segments.iter().map(|s| s.length).sum(),
+                        has_outro: video_info.has_outro,
+                    }
+                }
             }
         }
     }))

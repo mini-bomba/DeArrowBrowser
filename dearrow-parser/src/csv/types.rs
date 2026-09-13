@@ -1,6 +1,6 @@
 /* This file is part of the DeArrow Browser project - https://github.com/mini-bomba/DeArrowBrowser
 *
-*  Copyright (C) 2023-2025 mini_bomba
+*  Copyright (C) 2023-2026 mini_bomba
 *
 *  This program is free software: you can redistribute it and/or modify
 *  it under the terms of the GNU Affero General Public License as published by
@@ -179,6 +179,25 @@ pub struct VideoDuration {
     pub time_submitted: i64,
     pub video_duration: f64,
     pub has_outro: bool,
+    pub has_old_segments: bool,
+}
+
+impl VideoDuration {
+    pub fn merge(&mut self, other: &Self) {
+        // sbserver uses the duration of the oldest live segment
+        // i definitely did not forget about this,
+        // and i did not then get jumpscared by my own face in git blame
+        //
+        // that did not happen
+        if other.video_duration != 0.
+            && (self.time_submitted > other.time_submitted || self.video_duration == 0.)
+        {
+            self.time_submitted = other.time_submitted;
+            self.video_duration = other.video_duration;
+        }
+        self.has_outro |= other.has_outro;
+        self.has_old_segments |= other.has_old_segments;
+    }
 }
 
 #[derive(Deserialize)]

@@ -1,6 +1,6 @@
 /* This file is part of the DeArrow Browser project - https://github.com/mini-bomba/DeArrowBrowser
 *
-*  Copyright (C) 2023-2025 mini_bomba
+*  Copyright (C) 2023-2026 mini_bomba
 *
 *  This program is free software: you can redistribute it and/or modify
 *  it under the terms of the GNU Affero General Public License as published by
@@ -19,7 +19,7 @@
 use std::rc::Rc;
 
 use cloneable_errors::{ErrorContext, ResContext};
-use dearrow_browser_api::unsync::{ApiCasualTitle, ApiThumbnail, ApiTitle, InnertubeVideo, Video};
+use dearrow_browser_api::unsync::{ApiCasualTitle, ApiThumbnail, ApiTitle, InnertubeVideo, RandomTimeAlgorithm, Video};
 use gloo_console::error;
 use reqwest::Url;
 use serde::{Deserialize, Serialize};
@@ -77,6 +77,16 @@ fn VideoDetailsTable(props: &VideoDetailsTableProps) -> Html {
                 MetadataState::Loading => html! {<div><em>{"Loading extra metadata..."}</em></div>},
                 MetadataState::Failed(()) => html! {<div><em>{"Failed to fetch extra metadata."}</em></div>},
                 MetadataState::Ready(data) => html! {<>
+                    if props.tab == VideoPageTab::Thumbnails {
+                        <div>
+                            {"Random thumbnail algorithm: "}
+                            {match data.random_thumbnail_algorithm {
+                                RandomTimeAlgorithm::Simple { attempt } => AttrValue::Rc(format!("Simple (attempt {}/4)", attempt + 1).into()),
+                                RandomTimeAlgorithm::OldStyle { is_fallback: false } => AttrValue::Static("Old (has old segments)"),
+                                RandomTimeAlgorithm::OldStyle { is_fallback: true } => AttrValue::Static("Old (attempts exhausted)"),
+                            }}
+                        </div>
+                    }
                     if let Some(duration) = data.duration {
                         if props.tab == VideoPageTab::Thumbnails {
                             <div>{format!("Random thumbnail timestamp: {:.3}", duration*data.random_thumbnail)}</div>

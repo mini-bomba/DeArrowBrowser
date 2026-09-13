@@ -1,6 +1,6 @@
 /* This file is part of the DeArrow Browser project - https://github.com/mini-bomba/DeArrowBrowser
 *
-*  Copyright (C) 2023-2024 mini_bomba
+*  Copyright (C) 2023-2026 mini_bomba
 *
 *  This file contains code adapted from the SponsorBlockServer project, licensed under AGPL 3.0
 *  https://github.com/ajayyy/SponsorBlockServer
@@ -24,6 +24,7 @@ use std::{collections::HashMap, sync::Arc};
 use actix_web::{get, http::StatusCode, post, web, CustomizeResponder, HttpResponse, Responder};
 use alea_js::Alea;
 use cloneable_errors::anyhow;
+use dearrow_browser_api::sync::RandomTimeAlgorithm;
 use dearrow_parser::types::{
     CasualCategory, CasualTitle, Extension, Thumbnail, ThumbnailFlags, Title, TitleFlags, VideoInfo,
 };
@@ -156,34 +157,74 @@ struct SBApiVideo {
     videoDuration: Option<f64>,
 }
 
-// https://github.com/ajayyy/SponsorBlockServer/blob/af31f511a53a7e30ad27123656a911393200672b/src/routes/getBranding.ts#L233
-pub fn get_random_time_for_video(video_id: &str, video_info: Option<&VideoInfo>) -> f64 {
+// https://github.com/ajayyy/SponsorBlockServer/blob/08b387763f64e3796883bd80a9f7f08a2045556c/src/routes/getBranding.ts#L278
+pub fn get_simple_random_time(video_id: &str, has_outro: bool) -> f64 {
     let random_time = Alea::new(video_id).random();
 
-    if let Some(video_info) = video_info {
-        let mut random_time = if !video_info.has_outro && random_time > 0.9 {
-            random_time - 0.9
-        } else {
-            random_time
-        };
-
-        // Scale to the unmarked length of the video
-        random_time *= video_info.uncut_segments.iter().map(|s| s.length).sum::<f64>();
-
-        // Then map it to the unmarked segments
-        for segment in &video_info.uncut_segments {
-            if random_time <= segment.length {
-                random_time += segment.offset;
-                break;
-            }
-            random_time -= segment.length;
-        };
-
-        random_time
-    } else if random_time > 0.9 {
+    if !has_outro && random_time > 0.9 {
         random_time - 0.9
     } else {
         random_time
+    }
+}
+
+// https://github.com/ajayyy/SponsorBlockServer/blob/af31f511a53a7e30ad27123656a911393200672b/src/routes/getBranding.ts#L233
+pub fn get_old_style_random_time(video_id: &str, video_info: &VideoInfo) -> f64 {
+    let mut random_time = get_simple_random_time(video_id, video_info.has_outro);
+
+    // Scale to the unmarked length of the video
+    random_time *= video_info.uncut_segments.iter().map(|s| s.length).sum::<f64>();
+
+    // Then map it to the unmarked segments
+    for segment in &video_info.uncut_segments {
+        if random_time <= segment.length {
+            random_time += segment.offset;
+            break;
+        }
+        random_time -= segment.length;
+    };
+
+    random_time
+}
+
+// https://github.com/ajayyy/SponsorBlockServer/blob/08b387763f64e3796883bd80a9f7f08a2045556c/src/routes/getBranding.ts#L329
+pub fn get_random_time_for_video(video_id: &str, video_info: Option<&VideoInfo>) -> (RandomTimeAlgorithm, f64) {
+    match video_info {
+        None => (
+            RandomTimeAlgorithm::Simple { attempt: 0 },
+            get_simple_random_time(video_id, false),
+        ),
+        Some(video_info) => {
+            if video_info.has_old_segments {
+                return (
+                    RandomTimeAlgorithm::OldStyle { is_fallback: false },
+                    get_old_style_random_time(video_id, video_info),
+                );
+            }
+
+            for attempt in 0..4 {
+                let candidate_time = if attempt == 0 {
+                    get_simple_random_time(video_id, video_info.has_outro)
+                } else {
+                    get_simple_random_time(
+                        &format!("{video_id}{}", attempt - 1),
+                        video_info.has_outro,
+                    )
+                };
+                if !video_info.has_segment_at(candidate_time) {
+                    return (
+                        RandomTimeAlgorithm::Simple { attempt },
+                        candidate_time
+                    )
+                }
+            }
+
+            // all 3 attempts failed, fall back to old style
+            (
+                RandomTimeAlgorithm::OldStyle { is_fallback: true },
+                get_old_style_random_time(video_id, video_info),
+            )
+        }
     }
 }
 
@@ -192,7 +233,7 @@ fn unknown_video(video_id: &str) -> SBApiVideo {
         titles: vec![],
         thumbnails: vec![],
         casualVotes: vec![],
-        randomTime: get_random_time_for_video(video_id, None),
+        randomTime: get_simple_random_time(video_id, false),
         videoDuration: None,
     }
 }
@@ -256,7 +297,7 @@ async fn get_video_branding(db_lock: DBLock, string_set: StringSetLock, query: w
                     .filter(|title| Arc::ptr_eq(&title.video_id, &video_id))
                     .flat_map(SBApiCasualVote::from_db)
                     .collect(),
-                randomTime: get_random_time_for_video(&video_id, video_info),
+                randomTime: get_random_time_for_video(&video_id, video_info).1,
                 videoDuration: video_info.map(|v| v.video_duration),
             }).customize())
         }
@@ -309,7 +350,7 @@ async fn get_chunk_branding(db_lock: DBLock, query: web::Query<ChunkBrandingPara
             titles: Vec::new(),
             thumbnails: Vec::new(),
             casualVotes: Vec::new(),
-            randomTime: get_random_time_for_video(&v.video_id, Some(v)),
+            randomTime: get_random_time_for_video(&v.video_id, Some(v)).1,
             videoDuration: Some(v.video_duration),
         }))
         .collect();

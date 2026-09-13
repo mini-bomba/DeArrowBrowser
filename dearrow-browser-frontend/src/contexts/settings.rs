@@ -80,7 +80,8 @@ impl SettingsProvider {
     }
 
     fn save_to_storage(&self) -> Option<()> {
-        let setting_json = if let Some(ref storage) = self.context.storage {
+        let setting_json = {
+            let storage = self.context.storage.as_ref()?;
             match serde_json::to_string(storage) {
                 Ok(s) => s,
                 Err(err) => {
@@ -88,9 +89,6 @@ impl SettingsProvider {
                     return None;
                 }
             }
-        } else {
-            // nothing to save ???
-            return None;
         };
         window()?
             .local_storage()

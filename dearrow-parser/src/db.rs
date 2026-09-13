@@ -1,6 +1,6 @@
 /* This file is part of the DeArrow Browser project - https://github.com/mini-bomba/DeArrowBrowser
 *
-*  Copyright (C) 2023-2025 mini_bomba
+*  Copyright (C) 2023-2026 mini_bomba
 *
 *  This program is free software: you can redistribute it and/or modify
 *  it under the terms of the GNU Affero General Public License as published by
@@ -430,18 +430,7 @@ impl DearrowDB {
                         if let Some((hash_prefix, duration, segment)) = segment.filter_and_split(string_set) {
                             video_durations[hash_prefix as usize]
                                 .entry(duration.video_id.clone().into())
-                                .and_modify(|d| {
-                                    if duration.video_duration != 0.
-                                        && (d.time_submitted > duration.time_submitted
-                                            || d.video_duration == 0.)
-                                    {
-                                        let mut duration = duration.clone();
-                                        duration.has_outro |= d.has_outro;
-                                        *d = duration;
-                                    } else {
-                                        d.has_outro |= duration.has_outro;
-                                    }
-                                })
+                                .and_modify(|d| d.merge(&duration))
                                 .or_insert(duration);
                             segments[hash_prefix as usize]
                                 .entry(segment.video_id.clone().into())
@@ -471,7 +460,7 @@ impl DearrowDB {
                         };
                         Some(VideoInfo {
                             video_id: duration.video_id.clone(),
-                            video_duration: duration.video_duration,
+                            video_duration,
                             uncut_segments: match segments[hash_prefix].get_mut(&vid)
                             {
                                 None => Box::new([UncutSegment {
@@ -542,6 +531,7 @@ impl DearrowDB {
                                 }
                             },
                             has_outro: duration.has_outro,
+                            has_old_segments: duration.has_old_segments,
                         })
                     })
                     .collect()

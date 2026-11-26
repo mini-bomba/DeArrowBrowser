@@ -898,10 +898,8 @@ fieldset {
   align-content: center;
 
   .icon {
-    align-item: stretch;
-    aspect-ratio: 1/1;
-    width: unset;
-    height: unset;
+    width: 1.25em;
+    height: 1.25em;
     margin-left: 0.5em;
   }
 }

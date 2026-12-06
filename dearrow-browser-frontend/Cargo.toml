@@ -19,7 +19,7 @@ cloneable_errors = { workspace = true, features = ["bincode"] }
 dearrow-browser-api = { path = "../dearrow-browser-api", default-features = false, features = ["unsync"] }
 enumflags2.workspace = true
 futures.workspace = true
-gloo-console = "0.4.0"
+gloo-console = "0.4.1"
 percent-encoding = "2.3.2"
 regex.workspace = true
 reqwest.workspace = true

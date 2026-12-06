@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Copyright 2025 Morphe. This is copyrighted content, and not licensed under open source terms.
+     See https://github.com/MorpheApp/morphe-branding 
+
+     Logo modified with permission by mini_bomba: trimmed 83px of whitespace around the image.
+     See https://github.com/MorpheApp/morphe-branding/issues/7 for licensing details. -->
+<svg
+    width="346"
+    height="346"
+    viewBox="0 0 346 346"
+    xmlns="http://www.w3.org/2000/svg">
+
+    <defs>
+        <linearGradient id="linearGradient2" x1="0" y1="133" x2="346" y2="133" gradientUnits="userSpaceOnUse">
+            <stop offset="0" stop-color="#1E5AA8"/>
+            <stop offset="1" stop-color="#00AFAE"/>
+        </linearGradient>
+    </defs>
+
+    <!-- Letter -->
+    <g id="Letter">
+        <path
+            id="Left"
+            d="M40,57 c-21,0 -39,17 -40,38 v192 c1,21 19,38 40,38 21,0 39,-17 40,-38 V95 c-1,-21 -19,-38 -40,-38 z"
+            fill="#1E5AA8"/>
+        <path
+            id="Right"
+            d="M266,202 v85 c1,21 19,38 40,38 21,0 39,-17 40,-38 V99 c-11,-14 -74,63 -80,103 z"
+            fill="#00AFAE"/>
+        <path
+            id="Middle"
+            d="M44,25 c-34,0 -44,25 -44,40 v54 c30,-33 75,27 80,33 28,32 44,87 93,89 48,-2 67,-56 93,-89 0,0 45,-74 80,-80 0,-28 -11,-47 -44,-47 -34,0 -58,50 -75,72 -17,22 -25,46 -54,46 -29,0 -38,-25 -54,-46 -17,-22 -41,-72 -75,-72 z"
+            fill="url(#linearGradient2)"/>
+    </g>
+</svg>

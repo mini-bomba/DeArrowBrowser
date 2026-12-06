@@ -49,6 +49,7 @@ pub enum IconType {
     Safari,
     LibreTube,
     DeArrowCLI,
+    Morphe,
     Unknown,
 }
 
@@ -97,6 +98,7 @@ pub fn Icon(props: &IconProps) -> Html {
         IconType::Safari            => classes!("icon", "icon-safari"),
         IconType::LibreTube         => classes!("icon", "icon-libretube"),
         IconType::DeArrowCLI        => classes!("icon", "icon-dearrow-cli"),
+        IconType::Morphe            => classes!("icon", "icon-morphe"),
         IconType::Unknown           => classes!("icon", "icon-unverified", "grayscale"),
     };
 

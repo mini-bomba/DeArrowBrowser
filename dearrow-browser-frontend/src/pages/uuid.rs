@@ -257,6 +257,7 @@ fn user_agent_icon(user_agent: &str) -> Html {
         "app.ajay.dearrow.extension (2PCQH7P6MB)" => html! {<Icon r#type={IconType::Safari} tooltip="Safari extension (from the appstore)" />},
         "app.ajay.dearrow.DeArrow-for-YouTube.Extension (UNSIGNED)" => html! {<Icon r#type={IconType::Safari} tooltip="Safari extension (self-compiled)" />},
         "com.github.libretube" => html! {<Icon r#type={IconType::LibreTube} tooltip="LibreTube" />},
+        "Morphe" => html! {<Icon r#type={IconType::Morphe} tooltip="Morphe" />},
         _ => html! {<Icon r#type={IconType::Unknown} tooltip="Unknown user agent" />},
     }
 }

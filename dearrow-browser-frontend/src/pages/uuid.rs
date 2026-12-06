@@ -25,17 +25,9 @@ use reqwest::{StatusCode, Url};
 use yew::prelude::*;
 
 use crate::{
-    components::{
-        icon::*,
-        links::userid_link,
-        youtube::{YoutubeIframe, YoutubeVideoLink},
-    },
-    constants::REQWEST_CLIENT,
-    thumbnails::components::{Thumbnail, ThumbnailCaption},
-    utils_app::{html_length, render_datetime},
-    utils_common::{RcEq, ReqwestResponseExt, ReqwestUrlExt},
-    yt_metadata::components::OriginalTitle,
-    WindowContext,
+    WindowContext, components::{
+        icon::*, links::userid_link, modals::{ModalMessage, ModalRendererControls, voting::{VotingDetail, VotingModal}}, youtube::{YoutubeIframe, YoutubeVideoLink},
+    }, constants::REQWEST_CLIENT, contexts::user::UserContext, thumbnails::components::{Thumbnail, ThumbnailCaption}, utils_app::{html_length, render_datetime}, utils_common::{RcEq, ReqwestResponseExt, ReqwestUrlExt}, yt_metadata::components::OriginalTitle,
 };
 
 #[derive(Properties, PartialEq, Clone)]
@@ -65,9 +57,16 @@ pub struct UUIDPage {
     title: DetailStatus<ApiTitle>,
     thumb: DetailStatus<ApiThumbnail>,
     origin: Url,
+    modal_controls: ModalRendererControls,
+    has_user: bool,
     version_idx: u8,
 
+    title_vote_callback: Callback<MouseEvent>,
+    thumb_vote_callback: Callback<MouseEvent>,
+
     _wc_handle: ContextHandle<Rc<WindowContext>>,
+    _mc_handle: ContextHandle<ModalRendererControls>,
+    _uc_handle: ContextHandle<UserContext>,
 }
 
 impl UUIDPage {
@@ -132,6 +131,10 @@ pub enum UUIDPageMessage {
     WindowContextUpdated(Rc<WindowContext>),
     TitleFetched(DetailStatus<ApiTitle>, u8),
     ThumbFetched(DetailStatus<ApiThumbnail>, u8),
+    UserUpdate(bool),
+    ModalControlsUpdate(ModalRendererControls),
+    OpenVotingTitle,
+    OpenVotingThumb,
 }
 
 impl Component for UUIDPage {
@@ -142,15 +145,24 @@ impl Component for UUIDPage {
         let scope = ctx.link();
 
         let (wc, wc_handle) = scope.context(scope.callback(UUIDPageMessage::WindowContextUpdated)).expect("WindowContext should be available");
+        let (uc, uc_handle) = scope.context(scope.callback(|uc: UserContext| UUIDPageMessage::UserUpdate(uc.is_some()))).expect("UserContext should be available");
+        let (mc, mc_handle) = scope.context(scope.callback(UUIDPageMessage::ModalControlsUpdate)).expect("ModalRendererControls should be available");
         Self::fetch_details(ctx, &wc.origin, 0);
 
         UUIDPage {
             title: DetailStatus::Fetching,
             thumb: DetailStatus::Fetching,
             origin: wc.origin.clone(),
+            has_user: uc.is_some(),
+            modal_controls: mc,
             version_idx: 0,
 
-            _wc_handle: wc_handle
+            title_vote_callback: scope.callback(|_| UUIDPageMessage::OpenVotingTitle),
+            thumb_vote_callback: scope.callback(|_| UUIDPageMessage::OpenVotingThumb),
+
+            _wc_handle: wc_handle,
+            _uc_handle: uc_handle,
+            _mc_handle: mc_handle,
         }
     }
 
@@ -168,7 +180,12 @@ impl Component for UUIDPage {
                 DetailStatus::Fetching | DetailStatus::NotFound => html!{},
                 DetailStatus::Ready(ref title) => html! {
                     <>
-                    <h2>{"Title "}{uuid}</h2>
+                    <h2>
+                        {"Title "}{uuid}
+                        if self.has_user {
+                            <Icon r#type={IconType::VotesMissing} tooltip="Vote on title" onclick={self.title_vote_callback.clone()} />
+                        }
+                    </h2>
                     <UUIDTitle title={title} />
                     </>
                 },
@@ -184,7 +201,12 @@ impl Component for UUIDPage {
                 DetailStatus::Fetching | DetailStatus::NotFound => html!{},
                 DetailStatus::Ready(ref thumb) => html! {
                     <>
-                    <h2>{"Thumbnail "}{uuid}</h2>
+                    <h2>
+                        {"Thumbnail "}{uuid}
+                        if self.has_user {
+                            <Icon r#type={IconType::VotesMissing} tooltip="Vote on thumbnail" onclick={self.thumb_vote_callback.clone()} />
+                        }
+                    </h2>
                     <UUIDThumbnail thumbnail={thumb} />
                     </>
                 },
@@ -230,6 +252,32 @@ impl Component for UUIDPage {
                 // update, rerender
                 self.thumb = thumb;
                 true
+            }
+            UUIDPageMessage::UserUpdate(has_user) => {
+                if has_user == self.has_user { return false }
+                self.has_user = has_user;
+                true
+            }
+            UUIDPageMessage::ModalControlsUpdate(mc) => {
+                self.modal_controls = mc;
+                // this value is not used in rendering, no need to rerender
+                false
+            }
+            UUIDPageMessage::OpenVotingTitle => {
+                if !self.has_user { return false }
+                let DetailStatus::Ready(ref title) = self.title else { return false };
+                self.modal_controls.emit(ModalMessage::Open(html!{
+                    <VotingModal detail={VotingDetail::Title((**title).clone())} />
+                }));
+                false
+            }
+            UUIDPageMessage::OpenVotingThumb => {
+                if !self.has_user { return false }
+                let DetailStatus::Ready(ref thumb) = self.thumb else { return false };
+                self.modal_controls.emit(ModalMessage::Open(html!{
+                    <VotingModal detail={VotingDetail::Thumbnail((**thumb).clone())} />
+                }));
+                false
             }
         }
     }

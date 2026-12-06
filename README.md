@@ -47,7 +47,7 @@ To run a local development server without docker, you'll need:
   - `titleVotes.csv`
   - `userNames.csv`
   - `vipUsers.csv`
-  - `sponsorTimes.csv`
+  - `sponsorTimesClean.csv`
   - `warnings.csv`
 2. Build the frontend:
   - `trunk build` in the `dearrow-browser-frontend` directory to make a one-time build

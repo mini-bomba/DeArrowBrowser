@@ -97,7 +97,7 @@ impl DearrowDB {
                 title_votes:          dir.join("titleVotes.csv"),
                 usernames:            dir.join("userNames.csv"),
                 vip_users:            dir.join("vipUsers.csv"),
-                sponsor_times:        dir.join("sponsorTimes.csv"),
+                sponsor_times:        dir.join("sponsorTimesClean.csv"),
                 warnings:             dir.join("warnings.csv"),
                 casual_votes:         dir.join("casualVotes.csv"),
                 casual_vote_titles:   dir.join("casualVoteTitles.csv"),

@@ -192,7 +192,7 @@ async fn main() -> Result<(), ErrorContext> {
                         async move {
                             let (req, _) = req.into_parts();
                             let index_file = config.static_content_path.join("index.html");
-                            let file = NamedFile::open_async(index_file.as_path()).await?;
+                            let file = NamedFile::open(index_file.as_path())?;
                             let resp = file.into_response(&req);
                             Ok(ServiceResponse::new(req, resp))
                         }

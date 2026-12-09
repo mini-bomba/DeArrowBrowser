@@ -689,7 +689,7 @@ dependencies = [
 
 [[package]]
 name = "dearrow-browser-api"
-version = "1.20.1"
+version = "1.20.2"
 dependencies = [
  "dearrow-parser",
  "indexmap 2.14.2",
@@ -699,7 +699,7 @@ dependencies = [
 
 [[package]]
 name = "dearrow-browser-frontend"
-version = "1.20.1"
+version = "1.20.2"
 dependencies = [
  "bincode 2.0.1",
  "built",
@@ -728,7 +728,7 @@ dependencies = [
 
 [[package]]
 name = "dearrow-browser-server"
-version = "1.20.1"
+version = "1.20.2"
 dependencies = [
  "actix-files",
  "actix-web",
@@ -758,7 +758,7 @@ dependencies = [
 
 [[package]]
 name = "dearrow-parser"
-version = "1.20.1"
+version = "1.20.2"
 dependencies = [
  "cloneable_errors",
  "csv",

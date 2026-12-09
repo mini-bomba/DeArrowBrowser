@@ -270,7 +270,9 @@ impl SponsorTime {
         };
         // insert all userids, to register them as "seen" so that the usernames of these users
         // are kept, even if we don't actually use these userids
-        string_set.dedupe_arc(&mut self.user_id);
+        // - disabled so that we can use the smaller sponsorTimesClean.csv
+        // string_set.dedupe_arc(&mut self.user_id);
+
         // https://github.com/ajayyy/SponsorBlockServer/blob/af31f511a53a7e30ad27123656a911393200672b/src/routes/getBranding.ts#L112
         if self.votes > -2
             && self.shadow_hidden == 0

@@ -148,8 +148,6 @@ pub struct SponsorTime {
     pub hashed_video_id: String,
     #[serde(rename = "timeSubmitted")]
     pub time_submitted: i64,
-    #[serde(rename = "userID")]
-    pub user_id: Arc<str>,
 }
 
 #[derive(Deserialize)]

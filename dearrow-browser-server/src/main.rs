@@ -1,6 +1,6 @@
 /* This file is part of the DeArrow Browser project - https://github.com/mini-bomba/DeArrowBrowser
 *
-*  Copyright (C) 2023-2025 mini_bomba
+*  Copyright (C) 2023-2026 mini_bomba
 *
 *  This program is free software: you can redistribute it and/or modify
 *  it under the terms of the GNU Affero General Public License as published by
@@ -23,10 +23,10 @@ use actix_web::{
     web, App, HttpResponse, HttpServer,
 };
 use chrono::Utc;
+use cloneable_errors::{bail, ErrorContext, ResContext};
 use constants::CONFIG_PATH;
 use dearrow_parser::{db::DearrowDB, dedupe::StringSet};
 use env_logger::Env;
-use cloneable_errors::{bail, ErrorContext, ResContext};
 use log::info;
 use std::{
     fs::{create_dir_all, set_permissions, File, Permissions},
@@ -36,6 +36,8 @@ use std::{
     sync::RwLock,
     time::Duration,
 };
+
+use crate::middleware::cors::cors_headers_mw;
 
 mod constants;
 mod errors;
@@ -158,10 +160,16 @@ async fn main() -> Result<(), ErrorContext> {
                 .wrap(middleware::custom_status::CustomStatusCodes)
                 .wrap(middleware::timings::Timings)
                 .wrap(middleware::errors::ErrorRepresentation)
-                .service(web::scope("/api").configure(routes::configure(config.clone())));
+                .service(
+                    web::scope("/api")
+                        .wrap(cors_headers_mw())
+                        .configure(routes::configure(config.clone())),
+                );
             if config.enable_sbserver_emulation {
                 app = app.service(
-                    web::scope("/sbserver").configure(sbserver_emulation::configure_enabled),
+                    web::scope("/sbserver")
+                        .wrap(cors_headers_mw())
+                        .configure(sbserver_emulation::configure_enabled),
                 );
             } else {
                 app = app.service(
@@ -169,7 +177,11 @@ async fn main() -> Result<(), ErrorContext> {
                 );
             }
             if config.innertube.enable {
-                app = app.service(web::scope("/innertube").configure(innertube::configure_enabled));
+                app = app.service(
+                    web::scope("/innertube")
+                        .wrap(cors_headers_mw())
+                        .configure(innertube::configure_enabled),
+                );
             } else {
                 app =
                     app.service(web::scope("/innertube").configure(innertube::configure_disabled));
